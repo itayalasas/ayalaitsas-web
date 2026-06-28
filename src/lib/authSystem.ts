@@ -265,7 +265,7 @@ export async function exchangeAuthCode(
     throw new Error('Auth code is required');
   }
 
-  return requestAuthEndpoint<AuthExchangeData>('functions/v1/auth-exchange-code', {
+  return requestAuthEndpoint<AuthExchangeData>('/auth-exchange-code', {
     code,
     application_id: applicationId,
   });
@@ -280,7 +280,7 @@ export async function verifyAuthToken(
     throw new Error('Auth token is required');
   }
 
-  return requestAuthEndpoint<AuthVerifyData>('functions/v1/auth-verify-token', {
+  return requestAuthEndpoint<AuthVerifyData>('/auth-verify-token', {
     token,
     application_id: applicationId,
     api_key: apiKey,
