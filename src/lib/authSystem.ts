@@ -50,18 +50,24 @@ const AUTH_ACCESS_TOKEN_STORAGE_KEY = 'ayala_authsystem_access_token';
 const AUTH_REFRESH_TOKEN_STORAGE_KEY = 'ayala_authsystem_refresh_token';
 
 const authSystemBaseUrl = import.meta.env.VITE_AUTHSYSTEM_BASE_URL;
+const authSystemExchangeCodeUrl = import.meta.env.VITE_AUTHSYSTEM_EXCHANGE_CODE_URL;
 const authSystemApplicationId = import.meta.env.VITE_AUTHSYSTEM_APPLICATION_ID;
 const authSystemApiKey = import.meta.env.VITE_AUTHSYSTEM_API_KEY;
 const authSystemRedirectUri = import.meta.env.VITE_AUTHSYSTEM_REDIRECT_URI;
 
 export const authSystemConfigured = Boolean(
-  authSystemBaseUrl && authSystemApplicationId && authSystemApiKey && authSystemRedirectUri,
+  authSystemBaseUrl &&
+    authSystemExchangeCodeUrl &&
+    authSystemApplicationId &&
+    authSystemApiKey &&
+    authSystemRedirectUri,
 );
 
 export function getMissingAuthSystemConfigKeys(): string[] {
   const missing: string[] = [];
 
   if (!authSystemBaseUrl) missing.push('VITE_AUTHSYSTEM_BASE_URL');
+  if (!authSystemExchangeCodeUrl) missing.push('VITE_AUTHSYSTEM_EXCHANGE_CODE_URL');
   if (!authSystemApplicationId) missing.push('VITE_AUTHSYSTEM_APPLICATION_ID');
   if (!authSystemApiKey) missing.push('VITE_AUTHSYSTEM_API_KEY');
   if (!authSystemRedirectUri) missing.push('VITE_AUTHSYSTEM_REDIRECT_URI');
@@ -195,13 +201,13 @@ function getErrorMessage(response: unknown, fallback: string): string {
   return fallback;
 }
 
-async function requestAuthEndpoint<T>(path: string, body: Record<string, unknown>): Promise<AuthEnvelope<T>> {
+async function requestAuthEndpoint<T>(url: string, body: Record<string, unknown>): Promise<AuthEnvelope<T>> {
   ensureAuthSystemConfigured();
   const apiKey = authSystemApiKey as string;
 
   let response: Response;
   try {
-    response = await fetch(buildAuthEndpointUrl(path), {
+    response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -265,7 +271,7 @@ export async function exchangeAuthCode(
     throw new Error('Auth code is required');
   }
 
-  return requestAuthEndpoint<AuthExchangeData>('/auth-exchange-code', {
+  return requestAuthEndpoint<AuthExchangeData>(authSystemExchangeCodeUrl as string, {
     code,
     application_id: applicationId,
   });
@@ -280,7 +286,7 @@ export async function verifyAuthToken(
     throw new Error('Auth token is required');
   }
 
-  return requestAuthEndpoint<AuthVerifyData>('/auth-verify-token', {
+  return requestAuthEndpoint<AuthVerifyData>(buildAuthEndpointUrl('auth-verify-token'), {
     token,
     application_id: applicationId,
     api_key: apiKey,
