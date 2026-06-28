@@ -1,0 +1,599 @@
+import { useState, useEffect } from 'react';
+import {
+  Zap,
+  Target,
+  Code2,
+  Palette,
+  Menu,
+  X,
+  Database,
+  Cloud,
+  Smartphone,
+  Globe,
+  Headphones,
+  ExternalLink,
+  User,
+  Lock,
+  Eye,
+  EyeOff
+} from 'lucide-react';
+import Logo from '../components/Logo';
+import ContactForm from '../components/ContactForm';
+import QuoteCalculator from '../components/QuoteCalculator';
+import BannerCarousel from '../components/BannerCarousel';
+import ApplicationInterestModal from '../components/ApplicationInterestModal';
+import { neonDb } from '../lib/neonDatabase';
+import { usePageSections } from '../hooks/usePageSections';
+import { useSiteAnalytics } from '../hooks/useSiteAnalytics';
+
+interface Application {
+  id: string;
+  title: string;
+  description: string;
+  demo_url: string;
+  demo_username: string | null;
+  demo_password: string | null;
+  image_url: string | null;
+  gradient: string;
+  is_active: boolean;
+  display_order: number;
+}
+
+const TRACKED_SECTION_IDS = ['cotizador', 'servicios', 'aplicativos', 'nosotros', 'contacto'];
+
+export default function HomePage() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [expandedDescriptions, setExpandedDescriptions] = useState<Record<string, boolean>>({});
+  const [visibleCredentials, setVisibleCredentials] = useState<Record<string, boolean>>({});
+  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
+  const { sections, loading: sectionsLoading } = usePageSections();
+
+  const heroSection = sections.hero;
+  const featuresSection = sections.features;
+  const quoteSection = sections.quote;
+  const servicesSection = sections.services;
+  const applicationsSection = sections.applications;
+  const aboutSection = sections.about;
+
+  const contactSection = sections.contact;
+  const contactInfo = contactSection?.content?.info || [
+    { label: 'Email', value: 'contacto@ayalait.com' },
+    { label: 'Teléfono', value: '+1 (555) 123-4567' },
+    { label: 'Ubicación', value: 'Ciudad de México' },
+  ];
+
+  const footerSection = sections.footer;
+  const footerYear = Number(footerSection?.content?.year) || new Date().getFullYear();
+
+  const showHero = sectionsLoading || Boolean(heroSection);
+  const showFeatures = sectionsLoading || Boolean(featuresSection);
+  const showQuote = sectionsLoading || Boolean(quoteSection);
+  const showServices = sectionsLoading || Boolean(servicesSection);
+  const showApplications = sectionsLoading || Boolean(applicationsSection);
+  const showAbout = sectionsLoading || Boolean(aboutSection);
+  const showContact = sectionsLoading || Boolean(contactSection);
+
+  useSiteAnalytics({
+    pageKey: 'home',
+    sectionIds: TRACKED_SECTION_IDS,
+  });
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    void loadApplications();
+  }, []);
+
+  const loadApplications = async () => {
+    try {
+      const { data, error } = await neonDb.select<Application>('applications', {
+        filters: [{ column: 'is_active', op: 'eq', value: true }],
+        order: { column: 'display_order', ascending: true },
+      });
+
+      if (error) throw error;
+      if (data) setApplications(data);
+    } catch (error) {
+      console.error('Error loading applications:', error);
+    }
+  };
+
+  const services = [
+    {
+      icon: Code2,
+      title: 'Desarrollo Web Personalizado',
+      description: 'Aplicaciones web a medida diseñadas específicamente para resolver los desafíos únicos de tu negocio con las últimas tecnologías.'
+    },
+    {
+      icon: Palette,
+      title: 'Diseño & UX/UI',
+      description: 'Interfaces intuitivas y atractivas que mejoran la experiencia del usuario y reflejan la identidad de tu marca.'
+    },
+    {
+      icon: Database,
+      title: 'Software Empresarial',
+      description: 'Sistemas robustos de gestión empresarial que automatizan procesos y mejoran la eficiencia operativa.'
+    },
+    {
+      icon: Cloud,
+      title: 'Soluciones Cloud',
+      description: 'Arquitecturas escalables en la nube que garantizan disponibilidad, seguridad y rendimiento óptimo.'
+    },
+    {
+      icon: Target,
+      title: 'Integración de APIs',
+      description: 'Conectamos tus sistemas existentes con nuevas plataformas para crear ecosistemas tecnológicos integrados.'
+    },
+    {
+      icon: Headphones,
+      title: 'Soporte & Mantenimiento',
+      description: 'Acompañamiento técnico continuo, actualizaciones y optimizaciones para mantener tu software funcionando perfectamente.'
+    }
+  ];
+
+  const featureItems = featuresSection?.content?.items || [
+    { number: '500+', label: 'Proyectos Completados' },
+    { number: '98%', label: 'Satisfacción Cliente' },
+    { number: '24/7', label: 'Soporte Técnico' },
+    { number: '15+', label: 'Años de Experiencia' },
+  ];
+
+  const aboutItems = aboutSection?.content?.items || [
+    {
+      title: 'Metodología ágil',
+      description: 'Desarrollo iterativo que se adapta a tus necesidades en tiempo real',
+    },
+    {
+      title: 'Tecnología de punta',
+      description: 'Utilizamos las últimas herramientas y frameworks del mercado',
+    },
+    {
+      title: 'Soporte continuo',
+      description: 'Acompañamiento técnico permanente para garantizar tu éxito',
+    },
+  ];
+
+  const DESCRIPTION_LIMIT = 180;
+
+  const toggleDescription = (appId: string) => {
+    setExpandedDescriptions((prev) => ({
+      ...prev,
+      [appId]: !prev[appId],
+    }));
+  };
+
+  return (
+    <div className="min-h-screen bg-white">
+      <BannerCarousel />
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${
+        isScrolled ? 'bg-white shadow-md' : 'bg-transparent'
+      }`}>
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="flex justify-between items-center h-20">
+            <div className="flex items-center">
+              <Logo
+                className="h-12 w-auto"
+                variant={isScrolled ? 'dark' : 'light'}
+              />
+            </div>
+
+            <div className="hidden md:flex items-center gap-8">
+              <a href="#cotizador" className={`transition-colors hover:text-cyan-500 ${
+                isScrolled ? 'text-gray-700' : 'text-white'
+              }`} data-analytics-action="nav_click" data-analytics-module="nav" data-analytics-label="Cotizador">
+                Cotizador
+              </a>
+              <a href="#servicios" className={`transition-colors hover:text-cyan-500 ${
+                isScrolled ? 'text-gray-700' : 'text-white'
+              }`} data-analytics-action="nav_click" data-analytics-module="nav" data-analytics-label="Servicios">
+                Servicios
+              </a>
+              <a href="#aplicativos" className={`transition-colors hover:text-cyan-500 ${
+                isScrolled ? 'text-gray-700' : 'text-white'
+              }`} data-analytics-action="nav_click" data-analytics-module="nav" data-analytics-label="Aplicativos">
+                Aplicativos
+              </a>
+              <a href="#nosotros" className={`transition-colors hover:text-cyan-500 ${
+                isScrolled ? 'text-gray-700' : 'text-white'
+              }`} data-analytics-action="nav_click" data-analytics-module="nav" data-analytics-label="Nosotros">
+                Nosotros
+              </a>
+              <a href="#contacto" className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-6 py-2.5 rounded-full hover:from-cyan-600 hover:to-blue-600 transition-all hover:scale-105 shadow-lg" data-analytics-action="cta_click" data-analytics-module="nav" data-analytics-label="Contacto">
+                Contacto
+              </a>
+            </div>
+
+            <button
+              className="md:hidden"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? (
+                <X className={isScrolled ? 'text-gray-900' : 'text-white'} />
+              ) : (
+                <Menu className={isScrolled ? 'text-gray-900' : 'text-white'} />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white border-t">
+            <div className="px-6 py-4 space-y-3">
+              <a href="#cotizador" className="block text-gray-700 hover:text-cyan-600 transition-colors">
+                Cotizador
+              </a>
+              <a href="#servicios" className="block text-gray-700 hover:text-cyan-600 transition-colors">
+                Servicios
+              </a>
+              <a href="#aplicativos" className="block text-gray-700 hover:text-cyan-600 transition-colors">
+                Aplicativos
+              </a>
+              <a href="#nosotros" className="block text-gray-700 hover:text-cyan-600 transition-colors">
+                Nosotros
+              </a>
+              <a href="#contacto" className="block bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-6 py-2.5 rounded-full hover:from-cyan-600 hover:to-blue-600 transition-all text-center">
+                Contacto
+              </a>
+            </div>
+          </div>
+        )}
+      </nav>
+
+      <section className={`relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 ${showHero ? '' : 'hidden'}`}>
+        <div className="absolute inset-0 opacity-30">
+          <div className="absolute top-20 left-10 w-96 h-96 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl animate-pulse"></div>
+          <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl animate-pulse delay-700"></div>
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-6 lg:px-8 py-32 text-center">
+          <div className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-sm px-5 py-2.5 rounded-full mb-8 border border-white/10">
+            <Zap className="w-4 h-4 text-cyan-400" />
+            <span className="text-gray-200 text-sm font-medium">{heroSection?.content?.badge || 'Desarrollo de software a medida'}</span>
+          </div>
+
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+            {heroSection?.title || 'Soluciones tecnológicas para tu negocio'}
+          </h1>
+
+          <p className="text-xl md:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto leading-relaxed">
+            {heroSection?.subtitle || 'Desarrollamos software personalizado que impulsa la transformación digital de tu empresa con tecnología de vanguardia'}
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href="#cotizador"
+              className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-8 py-4 rounded-lg font-semibold hover:from-cyan-600 hover:to-blue-600 transition-all hover:scale-105 shadow-xl"
+              data-analytics-action="cta_click"
+              data-analytics-module="hero"
+              data-analytics-label="Cotizar Proyecto"
+            >
+              {heroSection?.content?.cta_primary || 'Cotizar Proyecto'}
+            </a>
+            <a
+              href="#servicios"
+              className="bg-white/10 backdrop-blur-sm border border-white/20 text-white px-8 py-4 rounded-lg font-semibold hover:bg-white/20 transition-all"
+              data-analytics-action="cta_click"
+              data-analytics-module="hero"
+              data-analytics-label="Ver Servicios"
+            >
+              {heroSection?.content?.cta_secondary || 'Ver Servicios'}
+            </a>
+          </div>
+
+          <div className={`grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 max-w-5xl mx-auto ${showFeatures ? '' : 'hidden'}`}>
+            {featureItems.map((feature: { number: string; label: string }, index: number) => (
+              <div
+                key={index}
+                className="bg-white/5 backdrop-blur-sm p-6 rounded-xl border border-white/10 hover:bg-white/10 transition-all"
+              >
+                <div className="text-3xl font-bold text-white mb-2">{feature.number}</div>
+                <div className="text-gray-300 text-sm">{feature.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+          <div className="w-6 h-10 border-2 border-white/20 rounded-full flex justify-center">
+            <div className="w-1.5 h-3 bg-white/60 rounded-full mt-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cotizador" className={`py-24 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 ${showQuote ? '' : 'hidden'}`}>
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="text-cyan-400 font-semibold text-sm uppercase tracking-wider">{quoteSection?.content?.badge || 'Cotizador Inteligente'}</span>
+            <h2 className="text-4xl md:text-5xl font-bold text-white mt-3 mb-4">
+              {quoteSection?.title || 'Calcula el costo de tu proyecto'}
+            </h2>
+            <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+              {quoteSection?.subtitle || 'Obtén una estimación instantánea y transparente del costo de tu aplicación'}
+            </p>
+          </div>
+
+          <QuoteCalculator />
+        </div>
+      </section>
+
+      <section id="servicios" className={`py-24 bg-white ${showServices ? '' : 'hidden'}`}>
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="text-blue-600 font-semibold text-sm uppercase tracking-wider">{servicesSection?.content?.badge || 'Nuestros Servicios'}</span>
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-4">
+              {servicesSection?.title || 'Desarrollo de software a medida'}
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              {servicesSection?.subtitle || 'Soluciones tecnológicas personalizadas diseñadas específicamente para las necesidades de tu negocio'}
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {services.map((service, index) => (
+              <div
+                key={index}
+                className="bg-white p-8 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border border-gray-200 group"
+              >
+                <div className="w-14 h-14 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                  <service.icon className="w-7 h-7 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">{service.title}</h3>
+                <p className="text-gray-600 leading-relaxed">{service.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="aplicativos" className={`py-24 bg-gray-50 ${showApplications ? '' : 'hidden'}`}>
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="text-blue-600 font-semibold text-sm uppercase tracking-wider">{applicationsSection?.content?.badge || 'Nuestros Aplicativos'}</span>
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-4">
+              {applicationsSection?.title || 'Prueba nuestras soluciones'}
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              {applicationsSection?.subtitle || 'Accede a las demos de los aplicativos que hemos desarrollado y descubre cómo pueden transformar tu negocio'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-center items-stretch gap-8">
+            {applications.length === 0 ? (
+              <div className="w-full text-center py-12 text-gray-500">
+                <Globe className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                <p>Próximamente disponibles nuestras aplicaciones demo</p>
+              </div>
+            ) : (
+              applications.map((app) => {
+                const isExpanded = Boolean(expandedDescriptions[app.id]);
+                const shouldTruncate = app.description.length > DESCRIPTION_LIMIT;
+                const credentialsVisible = Boolean(visibleCredentials[app.id]);
+
+                return (
+                  <div
+                    key={app.id}
+                    className="w-full md:max-w-[420px] lg:w-[calc((100%-4rem)/3)] lg:max-w-none bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border border-gray-200 overflow-hidden group flex flex-col"
+                  >
+                    <div className={'h-40 bg-gradient-to-br ' + app.gradient + ' relative overflow-hidden'}>
+                      {app.image_url ? (
+                        <img
+                          src={app.image_url}
+                          alt={app.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <>
+                          <div className="absolute inset-0 bg-black/5"></div>
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <Globe className="w-16 h-16 text-white opacity-90" />
+                          </div>
+                        </>
+                      )}
+
+                      <div className="absolute -bottom-7 left-6 w-14 h-14 rounded-2xl bg-white border border-gray-200 shadow-lg flex items-center justify-center">
+                        <Smartphone className="w-7 h-7 text-blue-600" />
+                      </div>
+                    </div>
+
+                    <div className="p-6 pt-10 flex-1 flex flex-col">
+                      <h3 className="text-xl font-bold text-gray-900 mb-2">{app.title}</h3>
+                      <p
+                        className={`text-gray-600 leading-relaxed ${isExpanded ? '' : 'min-h-[7.5rem]'}`}
+                        style={
+                          isExpanded
+                            ? undefined
+                            : {
+                                display: '-webkit-box',
+                                WebkitLineClamp: 5,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                              }
+                        }
+                      >
+                        {app.description}
+                      </p>
+
+                      {shouldTruncate && (
+                        <button
+                          type="button"
+                          onClick={() => toggleDescription(app.id)}
+                          className="mt-1 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+                        >
+                          {isExpanded ? 'Leer menos' : 'Leer más'}
+                        </button>
+                      )}
+
+                      {(app.demo_username || app.demo_password) && (
+                        <div className="mt-4 mb-4">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setVisibleCredentials((prev) => ({
+                                ...prev,
+                                [app.id]: !prev[app.id],
+                              }))
+                            }
+                            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white font-medium hover:bg-slate-800 transition-all"
+                            data-analytics-action="toggle_credentials"
+                            data-analytics-module="aplicativos"
+                            data-analytics-label={app.title}
+                          >
+                            {credentialsVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            {credentialsVisible ? 'Ocultar datos de prueba' : 'Ver datos de prueba'}
+                          </button>
+
+                          {credentialsVisible && (
+                            <div className="mt-3 bg-gray-50 rounded-lg p-3 text-sm border border-gray-200 space-y-2">
+                              {app.demo_username && (
+                                <div className="flex items-center gap-2 text-gray-700">
+                                  <User className="w-3.5 h-3.5" />
+                                  <span className="text-xs uppercase tracking-wide text-gray-500">Usuario:</span>
+                                  <span className="font-mono text-xs">{app.demo_username}</span>
+                                </div>
+                              )}
+                              {app.demo_password && (
+                                <div className="flex items-center gap-2 text-gray-700">
+                                  <Lock className="w-3.5 h-3.5" />
+                                  <span className="text-xs uppercase tracking-wide text-gray-500">Clave:</span>
+                                  <span className="font-mono text-xs">{app.demo_password}</span>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-auto pt-2">
+                        <a
+                          href={app.demo_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-lg font-semibold hover:from-cyan-600 hover:to-blue-600 transition-all"
+                          data-analytics-action="demo_click"
+                          data-analytics-module="aplicativos"
+                          data-analytics-label={app.title}
+                        >
+                          Demo
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedApplication(app)}
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-lg font-semibold hover:from-cyan-600 hover:to-blue-600 transition-all"
+                          data-analytics-action="interest_click"
+                          data-analytics-module="aplicativos"
+                          data-analytics-label={app.title}
+                        >
+                          Quiero esta aplicación
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </section>
+
+      <ApplicationInterestModal
+        isOpen={Boolean(selectedApplication)}
+        appTitle={selectedApplication?.title || ''}
+        onClose={() => setSelectedApplication(null)}
+      />
+
+      <section id="nosotros" className={`py-24 bg-white ${showAbout ? '' : 'hidden'}`}>
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <span className="text-blue-600 font-semibold text-sm uppercase tracking-wider">{aboutSection?.content?.badge || '¿Por qué elegirnos?'}</span>
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
+                {aboutSection?.title || 'Experiencia que transforma resultados'}
+              </h2>
+              <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+                {aboutSection?.subtitle || 'Somos un equipo de expertos en desarrollo de software que combina creatividad e innovación técnica para crear soluciones digitales que realmente funcionan.'}
+              </p>
+
+              <div className="space-y-4">
+                {aboutItems.map((item: { title: string; description: string }, index: number) => {
+                  const isBlue = index % 2 === 1;
+                  return (
+                    <div key={index} className="flex items-start gap-4">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-1 ${isBlue ? 'bg-blue-100' : 'bg-cyan-100'}`}>
+                        <div className={`w-3 h-3 rounded-full ${isBlue ? 'bg-blue-600' : 'bg-cyan-600'}`}></div>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-1">{item.title}</h4>
+                        <p className="text-gray-600">{item.description}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="aspect-square bg-gradient-to-br from-cyan-500 via-blue-500 to-blue-600 rounded-2xl relative overflow-hidden shadow-2xl">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center text-white p-8">
+                    <Code2 className="w-24 h-24 mx-auto mb-6 opacity-90" />
+                    <p className="text-2xl font-bold">Innovación</p>
+                    <p className="text-xl opacity-90">+</p>
+                    <p className="text-2xl font-bold">Resultados</p>
+                  </div>
+                </div>
+                <div className="absolute top-10 right-10 w-32 h-32 bg-white/10 rounded-full animate-pulse"></div>
+                <div className="absolute bottom-10 left-10 w-24 h-24 bg-white/10 rounded-full animate-pulse delay-500"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contacto" className={`py-24 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white ${showContact ? '' : 'hidden'}`}>
+        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              {contactSection?.title || '¿Listo para transformar tu negocio?'}
+            </h2>
+            <p className="text-xl text-gray-300 mb-8">
+              {contactSection?.subtitle || 'Cuéntanos sobre tu proyecto y te contactaremos pronto'}
+            </p>
+          </div>
+
+          <ContactForm />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20 pt-16 border-t border-white/10">
+            {contactInfo.slice(0, 3).map((item: { label: string; value: string }, index: number) => (
+              <div key={index} className="text-center">
+                <h4 className="font-semibold mb-2 text-gray-200">{item.label}</h4>
+                <p className="text-gray-400">{item.value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-slate-950 text-gray-400 py-12 border-t border-gray-800">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="flex items-center opacity-90 hover:opacity-100 transition-opacity">
+              <Logo className="h-12 w-auto" variant="light" />
+            </div>
+            <p className="text-sm text-gray-500">© {footerYear} Ayala IT. Todos los derechos reservados.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

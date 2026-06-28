@@ -1,0 +1,31 @@
+<svg viewBox="0 0 42 44" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#06B6D4;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#3B82F6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6366F1;stop-opacity:1" />
+    </linearGradient>
+
+    <filter id="iconGlow">
+      <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Hexagon background -->
+  <path d="M 21 8 L 33 15 L 33 29 L 21 36 L 9 29 L 9 15 Z" fill="url(#iconGradient)" filter="url(#iconGlow)" />
+
+  <!-- Letter A -->
+  <path d="M 12 28 L 21 14 L 30 28" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <path d="M 17 24 L 25 24" stroke="white" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Dot on top -->
+  <circle cx="21" cy="14" r="2.5" fill="white" />
+
+  <!-- Circuit decoration -->
+  <circle cx="5" cy="22" r="2" fill="#06B6D4" opacity="0.8" />
+  <circle cx="37" cy="22" r="2" fill="#06B6D4" opacity="0.8" />
+</svg>

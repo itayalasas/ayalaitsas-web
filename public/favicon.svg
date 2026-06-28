@@ -1,0 +1,42 @@
+<svg viewBox="0 0 220 65" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#06B6D4;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#3B82F6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6366F1;stop-opacity:1" />
+    </linearGradient>
+
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background circle -->
+  <circle cx="21" cy="22" r="18" fill="none" stroke="url(#logoGradient)" stroke-width="1" opacity="0.3" />
+
+  <!-- Hexagon -->
+  <path d="M 21 8 L 33 15 L 33 29 L 21 36 L 9 29 L 9 15 Z" fill="url(#logoGradient)" filter="url(#glow)" />
+
+  <!-- Letter A -->
+  <path d="M 12 28 L 21 14 L 30 28" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <path d="M 17 24 L 25 24" stroke="white" stroke-width="2.5" stroke-linecap="round" />
+  <circle cx="21" cy="14" r="2" fill="white" />
+
+  <!-- Circuit decoration -->
+  <path d="M 5 22 L 9 22 M 33 22 L 37 22" stroke="#06B6D4" stroke-width="2" stroke-linecap="round" />
+  <circle cx="5" cy="22" r="1.5" fill="#06B6D4" />
+  <circle cx="37" cy="22" r="1.5" fill="#06B6D4" />
+
+  <!-- Text AYALA -->
+  <text x="48" y="28" font-family="'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" letter-spacing="1.5">AYALA</text>
+
+  <!-- Text IT SOLUTIONS -->
+  <text x="48" y="44" font-family="'Courier New', monospace" font-size="11" font-weight="600" fill="#06B6D4" letter-spacing="3">&lt;IT SOLUTIONS/&gt;</text>
+
+  <!-- Bottom line -->
+  <rect x="46" y="48" width="80" height="1" fill="#06B6D4" opacity="0.3" />
+</svg>
