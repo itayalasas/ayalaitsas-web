@@ -17,13 +17,13 @@ interface PageSection {
 const REQUIRED_SECTIONS = [
   {
     section_key: 'contact',
-    title: '¿Listo para transformar tu negocio?',
-    subtitle: 'Cuéntanos sobre tu proyecto y te contactaremos pronto',
+    title: 'Hablemos de tu proyecto',
+    subtitle: 'Cuéntanos qué necesitas y te ayudamos a definir el siguiente paso',
     content: {
       info: [
-        { label: 'Email', value: 'contacto@ayalait.com' },
-        { label: 'Teléfono', value: '+1 (555) 123-4567' },
-        { label: 'Ubicación', value: 'Ciudad de México' },
+        { label: 'Email', value: 'info@ayalait.com.uy' },
+        { label: 'Teléfono', value: '+598 92 519 111' },
+        { label: 'Ubicación', value: 'Montevideo - Uruguay' },
       ],
     },
     is_visible: true,

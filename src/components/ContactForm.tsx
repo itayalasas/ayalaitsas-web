@@ -29,7 +29,7 @@ export default function ContactForm() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('Hubo un error al enviar tu mensaje. Por favor intenta de nuevo.');
+  const [errorMessage, setErrorMessage] = useState('Hubo un problema al enviar tu consulta. Por favor intenta de nuevo.');
 
   useEffect(() => {
     setFormLoadedAt(Date.now());
@@ -63,7 +63,7 @@ export default function ContactForm() {
 
     setIsSubmitting(true);
     setSubmitStatus('idle');
-    setErrorMessage('Hubo un error al enviar tu mensaje. Por favor intenta de nuevo.');
+    setErrorMessage('Hubo un problema al enviar tu consulta. Por favor intenta de nuevo.');
 
     let apiSyncStatus = 'pending';
     let apiErrorMessage = null;
@@ -162,13 +162,13 @@ export default function ContactForm() {
               value={formData.name}
               onChange={handleChange}
               className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
-              placeholder="Tu nombre"
+              placeholder="Tu nombre y apellido"
             />
           </div>
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-200 mb-2">
-              Email *
+              Correo electrónico *
             </label>
             <input
               type="email"
@@ -178,7 +178,7 @@ export default function ContactForm() {
               value={formData.email}
               onChange={handleChange}
               className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
-              placeholder="tu@email.com"
+              placeholder="nombre@empresa.com"
             />
           </div>
         </div>
@@ -195,13 +195,13 @@ export default function ContactForm() {
               value={formData.phone}
               onChange={handleChange}
               className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
-              placeholder="+52 123 456 7890"
+              placeholder="+598 92 519 111"
             />
           </div>
 
           <div>
             <label htmlFor="company" className="block text-sm font-medium text-gray-200 mb-2">
-              Empresa
+              Empresa / organización
             </label>
             <input
               type="text"
@@ -210,7 +210,7 @@ export default function ContactForm() {
               value={formData.company}
               onChange={handleChange}
               className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
-              placeholder="Tu empresa"
+              placeholder="Nombre de tu empresa"
             />
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function ContactForm() {
           />
 
           <label htmlFor="message" className="block text-sm font-medium text-gray-200 mb-2">
-            Mensaje *
+            Cuéntanos qué necesitas *
           </label>
           <textarea
             id="message"
@@ -239,7 +239,7 @@ export default function ContactForm() {
             onChange={handleChange}
             rows={6}
             className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all resize-none"
-            placeholder="Cuéntanos sobre tu proyecto..."
+            placeholder="Describe tu proyecto, integración o necesidad..."
           />
         </div>
 
@@ -253,7 +253,7 @@ export default function ContactForm() {
           <div className="flex items-center gap-3 p-4 bg-green-500/20 border border-green-500/50 rounded-lg">
             <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
             <p className="text-green-400 text-sm">
-              ¡Mensaje enviado exitosamente! Te contactaremos pronto.
+              ¡Consulta enviada! Te contactaremos pronto.
             </p>
           </div>
         )}
@@ -280,7 +280,7 @@ export default function ContactForm() {
           ) : (
             <>
               <Send className="w-5 h-5" />
-              Enviar Mensaje
+              Enviar consulta
             </>
           )}
         </button>

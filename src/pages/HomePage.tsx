@@ -3,7 +3,6 @@ import {
   Zap,
   Target,
   Code2,
-  Palette,
   Menu,
   X,
   Database,
@@ -39,6 +38,11 @@ interface Application {
   display_order: number;
 }
 
+interface FeatureItem {
+  number: string;
+  label: string;
+}
+
 const TRACKED_SECTION_IDS = ['cotizador', 'servicios', 'aplicativos', 'nosotros', 'contacto'];
 
 export default function HomePage() {
@@ -58,11 +62,26 @@ export default function HomePage() {
   const aboutSection = sections.about;
 
   const contactSection = sections.contact;
-  const contactInfo = contactSection?.content?.info || [
-    { label: 'Email', value: 'contacto@ayalait.com' },
-    { label: 'Teléfono', value: '+1 (555) 123-4567' },
-    { label: 'Ubicación', value: 'Ciudad de México' },
+  const contactInfoSource = (contactSection?.content?.info as Array<{ label: string; value: string; link?: string; icon?: string }> | undefined) || [
+    { label: 'Email', value: 'info@ayalait.com.uy', link: 'mailto:info@ayalait.com.uy' },
+    { label: 'Teléfono', value: '+598 92 519 111', link: 'tel:+59892519111' },
+    { label: 'Ubicación', value: 'Montevideo - Uruguay' },
   ];
+  const contactInfo = contactInfoSource.map((item) => {
+    if (item.label === 'Email' && item.value === 'contacto@ayalait.com') {
+      return { ...item, value: 'info@ayalait.com.uy', link: 'mailto:info@ayalait.com.uy' };
+    }
+
+    if (item.label === 'Teléfono' && item.value === '+1 (555) 123-4567') {
+      return { ...item, value: '+598 92 519 111', link: 'tel:+59892519111' };
+    }
+
+    if (item.label === 'Ubicación' && item.value === 'Ciudad de México') {
+      return { ...item, value: 'Montevideo - Uruguay' };
+    }
+
+    return item;
+  });
 
   const footerSection = sections.footer;
   const footerYear = Number(footerSection?.content?.year) || new Date().getFullYear();
@@ -109,55 +128,70 @@ export default function HomePage() {
   const services = [
     {
       icon: Code2,
-      title: 'Desarrollo Web Personalizado',
-      description: 'Aplicaciones web a medida diseñadas específicamente para resolver los desafíos únicos de tu negocio con las últimas tecnologías.'
-    },
-    {
-      icon: Palette,
-      title: 'Diseño & UX/UI',
-      description: 'Interfaces intuitivas y atractivas que mejoran la experiencia del usuario y reflejan la identidad de tu marca.'
-    },
-    {
-      icon: Database,
-      title: 'Software Empresarial',
-      description: 'Sistemas robustos de gestión empresarial que automatizan procesos y mejoran la eficiencia operativa.'
-    },
-    {
-      icon: Cloud,
-      title: 'Soluciones Cloud',
-      description: 'Arquitecturas escalables en la nube que garantizan disponibilidad, seguridad y rendimiento óptimo.'
+      title: 'Productos digitales',
+      description: 'Aplicaciones web y móviles, SaaS y plataformas internas pensadas para resolver procesos reales de negocio.'
     },
     {
       icon: Target,
-      title: 'Integración de APIs',
-      description: 'Conectamos tus sistemas existentes con nuevas plataformas para crear ecosistemas tecnológicos integrados.'
+      title: 'Integraciones empresariales',
+      description: 'Conectamos ERP, CRM, APIs y sistemas legacy para reducir tareas manuales y mejorar el flujo de información.'
+    },
+    {
+      icon: Cloud,
+      title: 'Cloud y Azure',
+      description: 'Diseñamos arquitecturas en la nube, despliegues y operación sobre Azure con foco en escalabilidad y seguridad.'
+    },
+    {
+      icon: Zap,
+      title: 'IA y automatización',
+      description: 'Automatizamos procesos y creamos asistentes o flujos inteligentes que ahorran tiempo y reducen errores.'
+    },
+    {
+      icon: Database,
+      title: 'DevOps y modernización',
+      description: 'CI/CD, contenedores, observabilidad y modernización de aplicaciones para equipos que necesitan solidez operativa.'
     },
     {
       icon: Headphones,
-      title: 'Soporte & Mantenimiento',
-      description: 'Acompañamiento técnico continuo, actualizaciones y optimizaciones para mantener tu software funcionando perfectamente.'
+      title: 'Consultoría tecnológica',
+      description: 'Acompañamiento técnico para definir arquitectura, priorizar iniciativas y llevar productos al siguiente nivel.'
     }
   ];
 
-  const featureItems = featuresSection?.content?.items || [
-    { number: '500+', label: 'Proyectos Completados' },
-    { number: '98%', label: 'Satisfacción Cliente' },
-    { number: '24/7', label: 'Soporte Técnico' },
-    { number: '15+', label: 'Años de Experiencia' },
+  const featureItemsSource = (featuresSection?.content?.items as FeatureItem[] | undefined) || [
+    { number: 'Software', label: 'a medida' },
+    { number: 'Integraciones', label: 'empresariales' },
+    { number: 'Cloud', label: 'y Azure' },
+    { number: 'IA', label: 'y automatización' },
   ];
+
+  const featureItems = featureItemsSource.map((item) => {
+    if (item.number === '500+' || item.number === '98%' || item.number === '24/7' || item.number === '15+') {
+      const replacements: Record<string, FeatureItem> = {
+        '500+': { number: 'Software', label: 'a medida' },
+        '98%': { number: 'Integraciones', label: 'empresariales' },
+        '24/7': { number: 'Cloud', label: 'y Azure' },
+        '15+': { number: 'IA', label: 'y automatización' },
+      };
+
+      return replacements[item.number];
+    }
+
+    return item;
+  });
 
   const aboutItems = aboutSection?.content?.items || [
     {
-      title: 'Metodología ágil',
-      description: 'Desarrollo iterativo que se adapta a tus necesidades en tiempo real',
+      title: 'Metodología enfocada en producto',
+      description: 'Trabajamos por entregas para validar valor temprano y reducir riesgos.',
     },
     {
-      title: 'Tecnología de punta',
-      description: 'Utilizamos las últimas herramientas y frameworks del mercado',
+      title: 'Arquitectura y mantenimiento',
+      description: 'Priorizamos soluciones que se puedan operar, escalar y mantener sin fricción.',
     },
     {
-      title: 'Soporte continuo',
-      description: 'Acompañamiento técnico permanente para garantizar tu éxito',
+      title: 'Acompañamiento cercano',
+      description: 'Alineamos alcance, prioridades y comunicación para avanzar con claridad.',
     },
   ];
 
@@ -188,7 +222,7 @@ export default function HomePage() {
             <div className="hidden md:flex items-center gap-8">
               <a href="#cotizador" className={`transition-colors hover:text-cyan-500 ${
                 isScrolled ? 'text-gray-700' : 'text-white'
-              }`} data-analytics-action="nav_click" data-analytics-module="nav" data-analytics-label="Cotizador">
+              }`} data-analytics-action="nav_click" data-analytics-module="nav" data-analytics-label="Cotizar">
                 Cotizador
               </a>
               <a href="#servicios" className={`transition-colors hover:text-cyan-500 ${
@@ -198,8 +232,8 @@ export default function HomePage() {
               </a>
               <a href="#aplicativos" className={`transition-colors hover:text-cyan-500 ${
                 isScrolled ? 'text-gray-700' : 'text-white'
-              }`} data-analytics-action="nav_click" data-analytics-module="nav" data-analytics-label="Aplicativos">
-                Aplicativos
+              }`} data-analytics-action="nav_click" data-analytics-module="nav" data-analytics-label="Soluciones">
+                Soluciones
               </a>
               <a href="#nosotros" className={`transition-colors hover:text-cyan-500 ${
                 isScrolled ? 'text-gray-700' : 'text-white'
@@ -234,7 +268,7 @@ export default function HomePage() {
                 Servicios
               </a>
               <a href="#aplicativos" className="block text-gray-700 hover:text-cyan-600 transition-colors">
-                Aplicativos
+                Soluciones
               </a>
               <a href="#nosotros" className="block text-gray-700 hover:text-cyan-600 transition-colors">
                 Nosotros
@@ -256,15 +290,15 @@ export default function HomePage() {
         <div className="relative max-w-7xl mx-auto px-6 lg:px-8 py-32 text-center">
           <div className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-sm px-5 py-2.5 rounded-full mb-8 border border-white/10">
             <Zap className="w-4 h-4 text-cyan-400" />
-            <span className="text-gray-200 text-sm font-medium">{heroSection?.content?.badge || 'Desarrollo de software a medida'}</span>
+            <span className="text-gray-200 text-sm font-medium">{heroSection?.content?.badge || 'Software, integraciones y automatización'}</span>
           </div>
 
           <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
-            {heroSection?.title || 'Soluciones tecnológicas para tu negocio'}
+            {heroSection?.title || 'Software inteligente para conectar, automatizar y hacer crecer tu empresa'}
           </h1>
 
           <p className="text-xl md:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto leading-relaxed">
-            {heroSection?.subtitle || 'Desarrollamos software personalizado que impulsa la transformación digital de tu empresa con tecnología de vanguardia'}
+            {heroSection?.subtitle || 'Diseñamos aplicaciones, integraciones, soluciones cloud y automatizaciones con inteligencia artificial para convertir procesos complejos en operaciones más simples, seguras y eficientes.'}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -273,18 +307,18 @@ export default function HomePage() {
               className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-8 py-4 rounded-lg font-semibold hover:from-cyan-600 hover:to-blue-600 transition-all hover:scale-105 shadow-xl"
               data-analytics-action="cta_click"
               data-analytics-module="hero"
-              data-analytics-label="Cotizar Proyecto"
+              data-analytics-label="Agenda una consulta"
             >
-              {heroSection?.content?.cta_primary || 'Cotizar Proyecto'}
+              {heroSection?.content?.cta_primary || 'Agenda una consulta'}
             </a>
             <a
               href="#servicios"
               className="bg-white/10 backdrop-blur-sm border border-white/20 text-white px-8 py-4 rounded-lg font-semibold hover:bg-white/20 transition-all"
               data-analytics-action="cta_click"
               data-analytics-module="hero"
-              data-analytics-label="Ver Servicios"
+              data-analytics-label="Conoce nuestras soluciones"
             >
-              {heroSection?.content?.cta_secondary || 'Ver Servicios'}
+              {heroSection?.content?.cta_secondary || 'Conoce nuestras soluciones'}
             </a>
           </div>
 
@@ -308,31 +342,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="cotizador" className={`py-24 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 ${showQuote ? '' : 'hidden'}`}>
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <span className="text-cyan-400 font-semibold text-sm uppercase tracking-wider">{quoteSection?.content?.badge || 'Cotizador Inteligente'}</span>
-            <h2 className="text-4xl md:text-5xl font-bold text-white mt-3 mb-4">
-              {quoteSection?.title || 'Calcula el costo de tu proyecto'}
-            </h2>
-            <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-              {quoteSection?.subtitle || 'Obtén una estimación instantánea y transparente del costo de tu aplicación'}
-            </p>
-          </div>
-
-          <QuoteCalculator />
-        </div>
-      </section>
-
       <section id="servicios" className={`py-24 bg-white ${showServices ? '' : 'hidden'}`}>
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="text-center mb-16">
             <span className="text-blue-600 font-semibold text-sm uppercase tracking-wider">{servicesSection?.content?.badge || 'Nuestros Servicios'}</span>
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-4">
-              {servicesSection?.title || 'Desarrollo de software a medida'}
+              {servicesSection?.title || 'Soluciones para software, integraciones e IA'}
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              {servicesSection?.subtitle || 'Soluciones tecnológicas personalizadas diseñadas específicamente para las necesidades de tu negocio'}
+              {servicesSection?.subtitle || 'Construimos productos digitales, conectamos sistemas y automatizamos procesos con foco en resultados reales para tu negocio.'}
             </p>
           </div>
 
@@ -356,12 +374,12 @@ export default function HomePage() {
       <section id="aplicativos" className={`py-24 bg-gray-50 ${showApplications ? '' : 'hidden'}`}>
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="text-center mb-16">
-            <span className="text-blue-600 font-semibold text-sm uppercase tracking-wider">{applicationsSection?.content?.badge || 'Nuestros Aplicativos'}</span>
+            <span className="text-blue-600 font-semibold text-sm uppercase tracking-wider">{applicationsSection?.content?.badge || 'Nuestro portafolio'}</span>
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-4">
-              {applicationsSection?.title || 'Prueba nuestras soluciones'}
+              {applicationsSection?.title || 'Nuestro portafolio de soluciones'}
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              {applicationsSection?.subtitle || 'Accede a las demos de los aplicativos que hemos desarrollado y descubre cómo pueden transformar tu negocio'}
+              {applicationsSection?.subtitle || 'Explora las demos de los productos que hemos desarrollado y descubre cómo pueden adaptarse a tu negocio.'}
             </p>
           </div>
 
@@ -493,7 +511,7 @@ export default function HomePage() {
                           data-analytics-module="aplicativos"
                           data-analytics-label={app.title}
                         >
-                          Quiero esta aplicación
+                          Solicitar información
                         </button>
                       </div>
                     </div>
@@ -517,10 +535,10 @@ export default function HomePage() {
             <div>
               <span className="text-blue-600 font-semibold text-sm uppercase tracking-wider">{aboutSection?.content?.badge || '¿Por qué elegirnos?'}</span>
               <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
-                {aboutSection?.title || 'Experiencia que transforma resultados'}
+                {aboutSection?.title || 'Experiencia práctica que transforma resultados'}
               </h2>
               <p className="text-lg text-gray-600 mb-8 leading-relaxed">
-                {aboutSection?.subtitle || 'Somos un equipo de expertos en desarrollo de software que combina creatividad e innovación técnica para crear soluciones digitales que realmente funcionan.'}
+                {aboutSection?.subtitle || 'Combinamos desarrollo, integraciones y automatización para construir soluciones útiles, mantenibles y alineadas con la operación real de tu negocio.'}
               </p>
 
               <div className="space-y-4">
@@ -560,14 +578,30 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section id="cotizador" className={`py-24 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 ${showQuote ? '' : 'hidden'}`}>
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="text-cyan-400 font-semibold text-sm uppercase tracking-wider">{quoteSection?.content?.badge || 'Estimación orientativa'}</span>
+            <h2 className="text-4xl md:text-5xl font-bold text-white mt-3 mb-4">
+              {quoteSection?.title || 'Calcula la inversión estimada'}
+            </h2>
+            <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+              {quoteSection?.subtitle || 'Obtén una referencia rápida y transparente del costo de tu aplicación'}
+            </p>
+          </div>
+
+          <QuoteCalculator />
+        </div>
+      </section>
+
       <section id="contacto" className={`py-24 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white ${showContact ? '' : 'hidden'}`}>
         <div className="max-w-6xl mx-auto px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              {contactSection?.title || '¿Listo para transformar tu negocio?'}
+              {contactSection?.title || 'Hablemos de tu proyecto'}
             </h2>
             <p className="text-xl text-gray-300 mb-8">
-              {contactSection?.subtitle || 'Cuéntanos sobre tu proyecto y te contactaremos pronto'}
+              {contactSection?.subtitle || 'Cuéntanos qué necesitas y te ayudamos a definir el siguiente paso.'}
             </p>
           </div>
 
